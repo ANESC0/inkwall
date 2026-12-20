@@ -1,5 +1,5 @@
 "use strict";
-/* Estampille — tout le traitement est local (canvas). La CSP de index.html bloque le réseau. */
+/* Inkwall — tout le traitement est local (canvas). La CSP de index.html bloque le réseau. */
 
 const $ = (id) => document.getElementById(id);
 const PT_PAR_PX_IMAGE = 72 / 150;  // une image exportée en PDF est mise en page à 150 dpi

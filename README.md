@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/logo.svg" width="96" alt=""></p>
 
-# Estampille
+# Inkwall
 
 > Filigrane tes pièces d'identité et documents sensibles, 100 % hors ligne, dans le navigateur.
 
