@@ -316,6 +316,7 @@ async function refresh() {
   $("dlAll").disabled = docs.length < 2;
   const d = docs[current];
   $("pager").classList.toggle("show", !!d && d.pages > 1);
+  document.body.classList.toggle("has-docs", docs.length > 0);
   if (!d) {
     pv.innerHTML = '<span class="empty">Aucun document chargé.</span>';
     $("info").textContent = "";

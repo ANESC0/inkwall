@@ -1,14 +1,26 @@
-<p align="center"><img src="docs/logo.svg" width="96" alt=""></p>
+<p align="center">
+  <img src="docs/logo.svg" width="112" alt="Logo Inkwall : une goutte d'encre hachurée dans un anneau guilloché">
+</p>
 
-# Inkwall
+<h1 align="center">Inkwall</h1>
 
-> Filigrane tes pièces d'identité et documents sensibles, 100 % hors ligne, dans le navigateur.
+<p align="center">
+  <b>Un mur d'encre sur vos pièces d'identité, avant de les envoyer.</b><br>
+  100 % hors ligne · un double-clic sur index.html · rien à installer
+</p>
 
-Ajoute un filigrane sur une pièce d'identité ou un autre document sensible
-(justificatif de domicile, avis d'imposition, RIB, fiche de paie…) avant de
-l'envoyer à un bailleur, une agence ou une administration. Si le document fuite,
-il ne peut pas être réutilisé ailleurs : le filigrane dit à qui il a été remis,
-pour quoi et quand.
+![Inkwall : une carte fictive filigranée au nom de l'agence destinataire](docs/captures/apercu.png)
+
+Bailleur, agence, administration : on vous demande une copie de votre carte
+d'identité, d'un avis d'imposition ou d'un RIB. Inkwall couvre le document d'un
+filigrane qui dit **à qui** il a été remis, **pour quoi** et **quand**. S'il
+fuite, il ne peut pas resservir ailleurs.
+
+| Accueil | Encre bleue, angle 45° |
+|---|---|
+| ![](docs/captures/accueil.png) | ![](docs/captures/encre-bleue.png) |
+
+*Le document des captures est une carte fictive générée pour la démo.*
 
 ## Lancer
 
@@ -54,7 +66,8 @@ installer, ça marche hors ligne. Garder le dossier entier : la page charge
 
 | Fichier | Rôle |
 |---------|------|
-| `index.html` | page et styles |
+| `index.html` | page, styles et logo embarqué |
+| `docs/` | logo et captures du README |
 | `app.js` | filigrane, lecture PDF, écriture du PDF de sortie |
 | `vendor/pdfjs.js` | [pdf.js](https://mozilla.github.io/pdf.js/) 4.10.38 de Mozilla (Apache-2.0), emballé pour fonctionner en `file://` |
 | `outils/embarquer-pdfjs.py` | régénère `vendor/pdfjs.js` à partir du paquet npm `pdfjs-dist` |
