@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Inkwall — tests unitaires</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2em auto; }
+  .pass { color: green; } .fail { color: red; font-weight: bold; }
+  pre { background: #f4f4f4; padding: 8px; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>Tests Inkwall</h1>
+<pre id="log"></pre>
+
+<!-- Stubs DOM : tous les éléments que app.js attend au chargement -->
+<div id="drop" style="display:none"></div>
+<input id="file" type="file" style="display:none">
+<textarea id="text">NOM DU DESTINATAIRE\nMOTIF\n{date}</textarea>
+<input id="size" type="range" value="12">
+<input id="opacity" type="range" value="0.5" step="0.05">
+<input id="angle" type="range" value="30">
+<input id="gap" type="range" value="2">
+<input id="color" type="color" value="#000000">
+<input id="outline" type="checkbox">
+<select id="format"><option value="auto">auto</option></select>
+<input id="maxw" type="number" value="0">
+<span id="sizeOut"></span><span id="opacityOut"></span>
+<span id="angleOut"></span><span id="gapOut"></span>
+<span id="warn"></span>
+<span id="pager" style="display:none"></span>
+<canvas id="preview" width="1" height="1"></canvas>
+<span id="info"></span>
+<span id="pageNo"></span>
+<div id="thumbs"></div>
+<button id="prev"></button>
+<button id="next"></button>
+<button id="dl"></button>
+<button id="dlAll"></button>
+
+<script>
+const log = document.getElementById("log");
+let passed = 0, failed = 0;
+
+function assert(name, cond, detail) {
+  if (cond) {
+    log.textContent += `  PASS  ${name}\n`;
+    passed++;
+  } else {
+    log.textContent += `  FAIL  ${name}${detail ? " — " + detail : ""}\n`;
+    failed++;
+  }
+}
+</script>
+
+<!-- Charger app.js (il s'initialise au load et branche les event listeners sur les stubs) -->
+<script src="../app.js"></script>
+
+<script>
+// ---------------------------------------------------------------- today()
+
+(function testToday() {
+  const d = today();
+  assert("today() format JJ/MM/AAAA", /^\d{2}\/\d{2}\/\d{4}$/.test(d), d);
+  const bits = d.split("/");
+  assert("today() jour entre 01 et 31", +bits[0] >= 1 && +bits[0] <= 31);
+  assert("today() mois entre 01 et 12", +bits[1] >= 1 && +bits[1] <= 12);
+})();
+
+// ---------------------------------------------------------------- lines()
+
+(function testLines() {
+  assert("lines() texte simple", JSON.stringify(lines("a\nb")) === '["a","b"]');
+  assert("lines() supprime les vides", lines("a\n\nb").length === 2);
+  assert("lines() trim", lines("  a  \n  b  ").every(l => l === l.trim()));
+  assert("lines() remplace {date}", lines("{date}")[0] === today());
+  assert("lines() {Date} insensible à la casse", lines("{Date}")[0] === today());
+  assert("lines() texte vide → []", lines("").length === 0);
+  assert("lines() espaces seuls → []", lines("   \n   ").length === 0);
+})();
+
+// ---------------------------------------------------------------- warnings()
+
+(function testWarnings() {
+  const warn = document.getElementById("warn");
+
+  warnings({ text: "", size: 12, opacity: 0.5, angle: 30, gap: 2, color: "#000", outline: false });
+  assert("warnings() texte vide → message", warn.textContent.includes("vide"));
+
+  warnings({ text: "NOM DU DESTINATAIRE", size: 12, opacity: 0.5, angle: 30, gap: 2, color: "#000", outline: false });
+  assert("warnings() placeholder détecté", warn.textContent.includes("NOM DU DESTINATAIRE"));
+
+  warnings({ text: "Agence Dupont", size: 12, opacity: 0.1, angle: 30, gap: 2, color: "#000", outline: false });
+  assert("warnings() opacité faible", warn.textContent.includes("facile"));
+
+  warnings({ text: "Agence Dupont", size: 12, opacity: 0.5, angle: 30, gap: 2, color: "#000", outline: false });
+  assert("warnings() tout OK → pas de message", !warn.classList.contains("show"));
+})();
+
+// ---------------------------------------------------------------- buildPdf()
+
+(function testBuildPdf() {
+  // JPEG valide minimal (1×1 blanc)
+  const jpegHex = "FFD8FFE000104A46494600010100000100010000FFDB00430008060607060508070707090908" +
+                  "0A0C140D0C0B0B0C1912130F141D1A1F1E1D1A1C1C20242E2720222C231C1C2837292C3031" +
+                  "34341F27393D38323C2E333432FFC0000B080001000101011100FFC4001F00000105010101" +
+                  "01010100000000000000000102030405060708090A0BFFC40000FFC40000FFDA00080101" +
+                  "00003F007B4000019FFFD9";
+  const hex2bytes = h => new Uint8Array(h.match(/.{2}/g).map(b => parseInt(b, 16)));
+
+  let blob;
+  try {
+    blob = buildPdf([{ jpeg: hex2bytes(jpegHex), w: 1, h: 1, ptW: 72, ptH: 72 }]);
+  } catch (e) {
+    blob = null;
+    assert("buildPdf() ne plante pas", false, e.message);
+  }
+
+  if (blob) {
+    assert("buildPdf() retourne un Blob", blob instanceof Blob);
+    assert("buildPdf() type PDF", blob.type === "application/pdf");
+    assert("buildPdf() taille > 0", blob.size > 0);
+  }
+
+  // Multi-page
+  try {
+    const b2 = buildPdf([
+      { jpeg: hex2bytes(jpegHex), w: 1, h: 1, ptW: 72, ptH: 72 },
+      { jpeg: hex2bytes(jpegHex), w: 1, h: 1, ptW: 100, ptH: 200 },
+    ]);
+    assert("buildPdf() 2 pages → plus gros", b2.size > blob.size);
+  } catch (e) {
+    assert("buildPdf() multi-page", false, e.message);
+  }
+})();
+
+// ---------------------------------------------------------------- render()
+
+(function testRender() {
+  const canvas = document.createElement("canvas");
+  const img = new Image();
+  img.width = 100; img.height = 50;
+
+  // On ne peut pas dessiner un Image sans source, mais render() ne plante pas si le texte est vide
+  try {
+    render(img, { text: "", size: 12, opacity: 0.5, angle: 30, gap: 2, color: "#000", outline: false, maxw: 0 }, canvas);
+    assert("render() dimensions canvas", canvas.width === 100 && canvas.height === 50);
+  } catch (e) {
+    assert("render() ne plante pas (texte vide)", false, e.message);
+  }
+
+  // Avec maxw
+  try {
+    render(img, { text: "", size: 12, opacity: 0.5, angle: 30, gap: 2, color: "#000", outline: false, maxw: 50 }, canvas);
+    assert("render() maxw réduit", canvas.width === 50 && canvas.height === 25);
+  } catch (e) {
+    assert("render() maxw", false, e.message);
+  }
+})();
+
+// ---------------------------------------------------------------- Résumé
+
+log.textContent += `\n${passed + failed} tests, ${passed} réussis, ${failed} échoués.\n`;
+document.title = failed ? `FAIL (${failed})` : `OK (${passed})`;
+</script>
+</body>
+</html>

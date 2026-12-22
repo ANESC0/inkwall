@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/logo.svg" width="112" alt="Logo Inkwall : une goutte d'encre hachurée dans un anneau guilloché">
+  <img src="docs/icon-app.jpeg" width="112" alt="Logo Inkwall : mascotte goutte d'encre avec pinceau">
 </p>
 
 <h1 align="center">Inkwall</h1>
 
 <p align="center">
   <b>Un mur d'encre sur vos pièces d'identité, avant de les envoyer.</b><br>
-  100 % hors ligne · un double-clic sur index.html · rien à installer
+  100 % hors ligne · app native macOS · rien à installer
 </p>
 
 ![Inkwall : une carte fictive filigranée au nom de l'agence destinataire](docs/captures/apercu.png)
@@ -24,13 +24,27 @@ fuite, il ne peut pas resservir ailleurs.
 
 ## Lancer
 
-Ouvrir `index.html` dans un navigateur (double-clic, `file://` suffit). Rien à
-installer, ça marche hors ligne. Garder le dossier entier : la page charge
-`app.js` et `vendor/pdfjs.js`.
+### App native macOS (recommandé)
+
+```bash
+bash outils/packager-mac.sh
+```
+
+Produit `dist/Inkwall.app` : une app native avec fenêtre dédiée (WKWebView),
+pas d'ouverture dans le navigateur. Double-clic, c'est ouvert. On peut la
+glisser dans Applications, dans le Dock, ou l'envoyer par AirDrop.
+
+> Si macOS bloque au premier lancement : clic droit → Ouvrir → Ouvrir.
+
+### Navigateur (fallback)
+
+Ouvrir `index.html` dans un navigateur (double-clic, `file://` suffit). Garder
+le dossier entier : la page charge `app.js`, `vendor/pdfjs.js` et les polices
+dans `fonts/`.
 
 ## Confidentialité
 
-- Tout le traitement se fait dans le navigateur, sur un `<canvas>`.
+- Tout le traitement se fait localement, sur un `<canvas>`.
 - La page déclare une Content-Security-Policy `default-src 'none'` : le
   navigateur lui interdit toute connexion réseau (pas de requête, pas d'envoi
   de formulaire, pas de ressource externe).
@@ -66,12 +80,15 @@ installer, ça marche hors ligne. Garder le dossier entier : la page charge
 
 | Fichier | Rôle |
 |---------|------|
-| `index.html` | page, styles et logo embarqué |
-| `docs/` | logo et captures du README |
+| `index.html` | page, styles et icône embarquée |
 | `app.js` | filigrane, lecture PDF, écriture du PDF de sortie |
+| `fonts/` | polices Fraunces, Hanken Grotesk et Space Mono (woff2, chargées localement) |
 | `vendor/pdfjs.js` | [pdf.js](https://mozilla.github.io/pdf.js/) 4.10.38 de Mozilla (Apache-2.0), emballé pour fonctionner en `file://` |
-| `outils/embarquer-pdfjs.py` | régénère `vendor/pdfjs.js` à partir du paquet npm `pdfjs-dist` |
+| `docs/` | icônes et captures du README |
+| `outils/packager-mac.sh` | compile `dist/Inkwall.app` : binaire Swift natif avec WKWebView |
 
 ## Licence
 
 MIT (voir [`LICENSE`](LICENSE)). `vendor/pdfjs.js` reste sous Apache-2.0 (voir `vendor/pdfjs-LICENSE`).
+
+Cette application est un logiciel libre et gratuit : elle ne peut pas être revendue.

@@ -1,5 +1,5 @@
 "use strict";
-/* Inkwall — tout le traitement est local (canvas). La CSP de index.html bloque le réseau. */
+/* Inkwall : tout le traitement est local (canvas). La CSP de index.html bloque le réseau. */
 
 const $ = (id) => document.getElementById(id);
 const PT_PAR_PX_IMAGE = 72 / 150;  // une image exportée en PDF est mise en page à 150 dpi
@@ -171,7 +171,7 @@ const isPdf = (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
 async function addFiles(files) {
   for (const f of [...files]) {
     if (!isPdf(f) && !f.type.startsWith("image/")) {
-      alertBox(`Format non pris en charge : ${f.name}`);
+      alertBox(`${f.name} : format non reconnu`);
       continue;
     }
     $("info").textContent = `Ouverture de ${f.name}…`;
@@ -291,10 +291,10 @@ async function runExport(list) {
 
 function warnings(o) {
   const msgs = [];
-  if (!lines(o.text).length) msgs.push("Le texte du filigrane est vide.");
+  if (!lines(o.text).length) msgs.push("Le texte est vide : rien ne sera inscrit.");
   if (/NOM DU DESTINATAIRE|MOTIF/.test(o.text))
-    msgs.push("Remplacez « NOM DU DESTINATAIRE » et « MOTIF » par les vraies valeurs.");
-  if (o.opacity < 0.2) msgs.push("Opacité faible : le filigrane pourrait être effacé facilement.");
+    msgs.push("Pensez à remplacer « NOM DU DESTINATAIRE » et « MOTIF ».");
+  if (o.opacity < 0.2) msgs.push("Opacité très faible : le filigrane sera facile à effacer.");
   const w = $("warn");
   w.innerHTML = msgs.map((m) => "⚠ " + m).join("<br>");
   w.classList.toggle("show", msgs.length > 0);
@@ -318,7 +318,7 @@ async function refresh() {
   $("pager").classList.toggle("show", !!d && d.pages > 1);
   document.body.classList.toggle("has-docs", docs.length > 0);
   if (!d) {
-    pv.innerHTML = '<span class="empty">Aucun document chargé.</span>';
+    pv.innerHTML = '<span class="empty">Rien pour le moment.</span>';
     $("info").textContent = "";
     return;
   }
@@ -338,7 +338,7 @@ async function refresh() {
   let c = pv.querySelector("canvas");
   if (!c) { pv.innerHTML = ""; c = document.createElement("canvas"); pv.appendChild(c); }
   render(pg.src, o, c);
-  $("info").textContent = `${d.name} — ${c.width} × ${c.height} px`;
+  $("info").textContent = `${d.name} : ${c.width} × ${c.height} px`;
 }
 
 function drawThumbs() {
