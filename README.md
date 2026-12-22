@@ -9,7 +9,7 @@
   100 % hors ligne · app native macOS · rien à installer
 </p>
 
-![Inkwall : une carte fictive filigranée au nom de l'agence destinataire](docs/captures/apercu.png)
+![Inkwall : une carte fictive filigranée au nom de l'agence destinataire](docs/captures/apercu.png?v=2)
 
 Bailleur, agence, administration : on vous demande une copie de votre carte
 d'identité, d'un avis d'imposition ou d'un RIB. Inkwall couvre le document d'un
@@ -18,7 +18,7 @@ fuite, il ne peut pas resservir ailleurs.
 
 | Accueil | Encre bleue, angle 45° |
 |---|---|
-| ![](docs/captures/accueil.png) | ![](docs/captures/encre-bleue.png) |
+| ![](docs/captures/accueil.png?v=2) | ![](docs/captures/encre-bleue.png?v=2) |
 
 *Le document des captures est une carte fictive générée pour la démo.*
 
