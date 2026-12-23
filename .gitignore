@@ -1,3 +1,4 @@
 Inkwall.app/
 Inkwall-*.zip
 dist/
+.DS_Store

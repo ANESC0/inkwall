@@ -1,5 +1,5 @@
 #!/bin/bash
-# packager-mac.sh — Fabrique un Inkwall.app natif (WKWebView, pas de navigateur).
+# packager-mac.sh : Fabrique un Inkwall.app natif (WKWebView, pas de navigateur).
 # Usage : bash outils/packager-mac.sh
 set -euo pipefail
 
@@ -139,9 +139,19 @@ build_icon() {
 }
 build_icon && echo "  ✓ Icône" || echo "  ⚠ Icône non générée"
 
-SIZE=$(du -sh "$APP" | cut -f1)
+# --- Signature ad hoc (sans compte Apple : évite un binaire "endommagé" sur Apple Silicon) ---
+codesign --force --deep -s - "$APP" >/dev/null 2>&1 && echo "  ✓ Signature ad hoc" || echo "  ⚠ Signature non appliquée"
+
+# --- Image disque : Inkwall.app + raccourci vers Applications ---------------
+DMG="$PROJET/dist/Inkwall.dmg"
+STAGE="$(mktemp -d)"
+cp -R "$APP" "$STAGE/"
+ln -s /Applications "$STAGE/Applications"
+hdiutil create -quiet -volname "Inkwall" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+rm -rf "$STAGE"
 
 echo ""
-echo "  ✓ dist/Inkwall.app ($SIZE)"
+echo "  ✓ dist/Inkwall.app ($(du -sh "$APP" | cut -f1))"
+echo "  ✓ dist/Inkwall.dmg ($(du -sh "$DMG" | cut -f1))"
 echo ""
-echo "  Double-clic pour ouvrir — fenêtre native, pas de navigateur."
+echo "  Double-clic sur le .dmg, puis glisser Inkwall dans Applications."

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Inkwall — tests unitaires</title>
+<title>Inkwall : tests unitaires</title>
 <style>
   body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2em auto; }
   .pass { color: green; } .fail { color: red; font-weight: bold; }
@@ -47,7 +47,7 @@ function assert(name, cond, detail) {
     log.textContent += `  PASS  ${name}\n`;
     passed++;
   } else {
-    log.textContent += `  FAIL  ${name}${detail ? " — " + detail : ""}\n`;
+    log.textContent += `  FAIL  ${name}${detail ? " : " + detail : ""}\n`;
     failed++;
   }
 }

@@ -9,16 +9,16 @@
   100 % hors ligne · app native macOS · rien à installer
 </p>
 
-![Inkwall : une carte fictive filigranée au nom de l'agence destinataire](docs/captures/apercu-v2.png)
+![Inkwall : une carte fictive filigranée au nom de l'agence destinataire](docs/captures/apercu-v3.png)
 
 Bailleur, agence, administration : on vous demande une copie de votre carte
 d'identité, d'un avis d'imposition ou d'un RIB. Inkwall couvre le document d'un
 filigrane qui dit **à qui** il a été remis, **pour quoi** et **quand**. S'il
 fuite, il ne peut pas resservir ailleurs.
 
-| Accueil | Encre bleue, angle 45° |
-|---|---|
-| ![](docs/captures/accueil-v2.png) | ![](docs/captures/encre-bleue-v2.png) |
+| Accueil | Encre bleue, angle 45° | Thème sombre |
+|---|---|---|
+| ![](docs/captures/accueil-v3.png) | ![](docs/captures/encre-bleue-v3.png) | ![](docs/captures/sombre-v3.png) |
 
 *Le document des captures est une carte fictive générée pour la démo.*
 
@@ -26,15 +26,20 @@ fuite, il ne peut pas resservir ailleurs.
 
 ### App native macOS (recommandé)
 
+Télécharger `Inkwall.dmg` depuis la page [Releases](../../releases), l'ouvrir,
+puis glisser Inkwall dans Applications.
+
+> L'app n'est pas notarisée par Apple (pas de compte développeur payant). Au
+> premier lancement, si macOS la bloque : clic droit sur Inkwall, Ouvrir, Ouvrir.
+
+Pour la fabriquer soi-même :
+
 ```bash
 bash outils/packager-mac.sh
 ```
 
-Produit `dist/Inkwall.app` : une app native avec fenêtre dédiée (WKWebView),
-pas d'ouverture dans le navigateur. Double-clic, c'est ouvert. On peut la
-glisser dans Applications, dans le Dock, ou l'envoyer par AirDrop.
-
-> Si macOS bloque au premier lancement : clic droit → Ouvrir → Ouvrir.
+Produit `dist/Inkwall.app` (fenêtre native WKWebView, pas de navigateur) et
+`dist/Inkwall.dmg`, l'image disque à distribuer.
 
 ### Navigateur (fallback)
 
@@ -64,6 +69,7 @@ dans `fonts/`.
   texte d'origine n'est plus sélectionnable et le filigrane ne s'enlève pas
   comme un calque.
 - Avertissements : texte d'exemple non remplacé, opacité trop faible.
+- Thème clair ou sombre, au choix (bouton en haut à droite).
 
 ## Limites
 
@@ -80,12 +86,12 @@ dans `fonts/`.
 
 | Fichier | Rôle |
 |---------|------|
-| `index.html` | page, styles et icône embarquée |
+| `index.html` | page et styles |
 | `app.js` | filigrane, lecture PDF, écriture du PDF de sortie |
-| `fonts/` | polices Fraunces, Hanken Grotesk et Space Mono (woff2, chargées localement) |
+| `fonts/` | polices Bodoni Moda, Barlow, Barlow Condensed et Courier Prime (woff2, chargées localement) |
 | `vendor/pdfjs.js` | [pdf.js](https://mozilla.github.io/pdf.js/) 4.10.38 de Mozilla (Apache-2.0), emballé pour fonctionner en `file://` |
 | `docs/` | icônes et captures du README |
-| `outils/packager-mac.sh` | compile `dist/Inkwall.app` : binaire Swift natif avec WKWebView |
+| `outils/packager-mac.sh` | compile `dist/Inkwall.app` (binaire Swift natif avec WKWebView) et `dist/Inkwall.dmg` |
 
 ## Licence
 

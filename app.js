@@ -296,13 +296,13 @@ function warnings(o) {
     msgs.push("Pensez à remplacer « NOM DU DESTINATAIRE » et « MOTIF ».");
   if (o.opacity < 0.2) msgs.push("Opacité très faible : le filigrane sera facile à effacer.");
   const w = $("warn");
-  w.innerHTML = msgs.map((m) => "⚠ " + m).join("<br>");
+  w.innerHTML = msgs.join("<br>");
   w.classList.toggle("show", msgs.length > 0);
 }
 
 function alertBox(msg) {
   const w = $("warn");
-  w.textContent = "⚠ " + msg;
+  w.textContent = msg;
   w.classList.add("show");
 }
 
