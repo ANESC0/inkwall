@@ -1,0 +1,20 @@
+[package]
+name = "inkwall"
+version = "1.0.0"
+description = "Filigrane local pour vos pièces d'identité"
+license = "MIT"
+edition = "2021"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde_json = "1"
+tauri = { version = "2", features = [] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

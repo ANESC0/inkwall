@@ -31,6 +31,7 @@
 <span id="pager" style="display:none"></span>
 <canvas id="preview" width="1" height="1"></canvas>
 <span id="info"></span>
+<p id="saved"></p>
 <span id="pageNo"></span>
 <div id="thumbs"></div>
 <button id="prev"></button>
@@ -95,6 +96,16 @@ function assert(name, cond, detail) {
 
   warnings({ text: "Agence Dupont", size: 12, opacity: 0.5, angle: 30, gap: 2, color: "#000", outline: false });
   assert("warnings() tout OK → pas de message", !warn.classList.contains("show"));
+})();
+
+// ---------------------------------------------------------------- signalerExport()
+
+(function testSignalerExport() {
+  const saved = document.getElementById("saved"), warn = document.getElementById("warn");
+  signalerExport(true, "C:\\Users\\Zoé\\<b>.pdf");
+  assert("signalerExport() affiche le chemin en texte", saved.textContent.includes("C:\\Users\\Zoé\\<b>.pdf"));
+  signalerExport(false, null);
+  assert("signalerExport() échec → avertissement", warn.classList.contains("show"));
 })();
 
 // ---------------------------------------------------------------- buildPdf()

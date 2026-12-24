@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Un mur d'encre sur vos pièces d'identité, avant de les envoyer.</b><br>
-  100 % hors ligne · app native macOS · rien à installer
+  100 % hors ligne · macOS, Windows, Debian/Ubuntu, Fedora
 </p>
 
 ![Inkwall : une carte fictive filigranée au nom de l'agence destinataire](docs/captures/apercu-v3.png)
@@ -40,6 +40,47 @@ bash outils/packager-mac.sh
 
 Produit `dist/Inkwall.app` (fenêtre native WKWebView, pas de navigateur) et
 `dist/Inkwall.dmg`, l'image disque à distribuer.
+
+### Windows 10 / 11
+
+Télécharger `Inkwall_*_x64-setup.exe` depuis la page [Releases](../../releases)
+et l'ouvrir. L'installation se fait pour l'utilisateur courant, sans droits
+administrateur.
+
+> L'installateur n'est pas signé (pas de certificat payant) : SmartScreen peut
+> l'arrêter. Cliquer sur « Informations complémentaires », puis « Exécuter quand
+> même ». L'empreinte du fichier est dans `SHA256SUMS`.
+
+### Linux
+
+Debian 12 et suivants, Ubuntu 22.04 et suivants :
+
+```bash
+sudo apt install ./Inkwall_*_amd64.deb
+```
+
+Fedora :
+
+```bash
+sudo dnf install ./Inkwall-*.x86_64.rpm
+```
+
+Sous Windows et Linux, les exports arrivent dans le dossier Téléchargements et
+l'app affiche leur emplacement.
+
+### Compiler pour Windows ou Linux
+
+Il faut [Node.js](https://nodejs.org), [Rust](https://rustup.rs) et les
+[prérequis de Tauri](https://tauri.app/start/prerequisites/) pour le système.
+
+```bash
+npm ci
+npm run bureau -- --bundles deb,rpm   # sous Linux
+npm run bureau -- --bundles nsis      # sous Windows
+```
+
+Les paquets sont dans `bureau/target/release/bundle/`. Un tag `v*` poussé sur
+GitHub les construit, les teste et prépare une release en brouillon.
 
 ### Navigateur (fallback)
 
@@ -92,6 +133,9 @@ dans `fonts/`.
 | `vendor/pdfjs.js` | [pdf.js](https://mozilla.github.io/pdf.js/) 4.10.38 de Mozilla (Apache-2.0), emballé pour fonctionner en `file://` |
 | `docs/` | icônes et captures du README |
 | `outils/packager-mac.sh` | compile `dist/Inkwall.app` (binaire Swift natif avec WKWebView) et `dist/Inkwall.dmg` |
+| `bureau/` | app Windows et Linux ([Tauri](https://tauri.app)) : une fenêtre autour de la même page |
+| `outils/preparer-web.mjs` | rassemble les fichiers web embarqués dans l'app Windows / Linux |
+| `tests/` | `test.html` (tests unitaires, à ouvrir dans un navigateur), `bureau.mjs` (test de l'app compilée) |
 
 ## Licence
 

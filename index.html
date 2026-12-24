@@ -203,6 +203,8 @@
 
   .actions { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; padding-top: 16px; border-top: 2px solid var(--text-strong); }
   .actions .info { margin-left: auto; font: 13px var(--mono); color: var(--muted); }
+  .saved { margin: 0; font: 13px var(--mono); overflow-wrap: anywhere; }
+  .saved:empty { display: none; }
   .actions button, .pager button { font: 500 15px/1 var(--cond); letter-spacing: .12em; text-transform: uppercase;
            color: var(--text-strong); background: var(--ink); border: 2px solid var(--text-strong); border-radius: 0;
            padding: 12px 20px; cursor: pointer; box-shadow: 3px 3px 0 var(--text-strong);
@@ -319,6 +321,7 @@ Le {date}</textarea>
       <button id="dlAll" disabled>Tout exporter</button>
       <span class="info" id="info"></span>
     </div>
+    <p class="saved" id="saved" role="status"></p>
   </section>
 </main>
 

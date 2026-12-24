@@ -244,6 +244,12 @@ function download(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
+/** Appelé par l'app de bureau (bureau/src/main.rs), qui n'a pas la barre de téléchargement d'un navigateur. */
+function signalerExport(ok, chemin) {
+  if (!ok) { alertBox("L'enregistrement du fichier a échoué."); return; }
+  $("saved").textContent = chemin ? `Enregistré : ${chemin}` : "Document enregistré.";
+}
+
 async function exportDoc(d) {
   const o = opts();
   const base = d.name.replace(/\.[^.]+$/, "");
@@ -274,6 +280,7 @@ async function exportDoc(d) {
 
 async function runExport(list) {
   $("dl").disabled = $("dlAll").disabled = true;
+  $("saved").textContent = "";
   try {
     for (const d of list) {
       await exportDoc(d);

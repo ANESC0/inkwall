@@ -1,0 +1,11 @@
+{
+  "name": "inkwall",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "bureau": "cd bureau && tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}
