@@ -36,7 +36,7 @@ let session;
 
 async function wd(methode, chemin, corps) {
   const r = await fetch(`http://127.0.0.1:4444${chemin}`, {
-    method: methode, body: corps && JSON.stringify(corps), signal: AbortSignal.timeout(30000),
+    method: methode, headers: { "Content-Type": "application/json" }, body: corps && JSON.stringify(corps), signal: AbortSignal.timeout(30000),
   });
   const { value } = await r.json();
   if (value?.error) throw new Error(`${value.error} : ${value.message}`);

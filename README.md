@@ -53,7 +53,7 @@ administrateur.
 
 ### Linux
 
-Debian 12 et suivants, Ubuntu 22.04 et suivants :
+Debian 13 et suivants, Ubuntu 24.04 et suivants :
 
 ```bash
 sudo apt install ./Inkwall_*_amd64.deb

@@ -39,8 +39,8 @@ jobs:
           if-no-files-found: error
 
   linux:
-    # La plus ancienne image disponible : le binaire reste compatible avec Debian 12.
-    runs-on: ubuntu-22.04
+    # glibc plus ancienne que celle de Debian 13 : le binaire y fonctionne.
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
@@ -68,12 +68,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - image: debian:12
-            installer: apt-get update && apt-get install -y ./paquets/deb/*.deb webkit2gtk-driver xvfb xauth dbus-x11
           - image: debian:13
             installer: apt-get update && apt-get install -y ./paquets/deb/*.deb webkit2gtk-driver xvfb xauth dbus-x11
           - image: fedora:latest
-            installer: dnf install -y ./paquets/rpm/*.rpm /usr/bin/WebKitWebDriver /usr/bin/xvfb-run /usr/bin/dbus-run-session
+            installer: dnf install -y ./paquets/rpm/*.rpm /usr/bin/WebKitWebDriver /usr/bin/xvfb-run /usr/bin/dbus-run-session gawk
     runs-on: ubuntu-latest
     container: ${{ matrix.image }}
     timeout-minutes: 20
