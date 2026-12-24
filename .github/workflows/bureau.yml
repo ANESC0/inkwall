@@ -20,6 +20,7 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm ci
+      - run: node outils/preparer-web.mjs # cargo test a besoin de bureau/web
       - run: cargo test --locked
         working-directory: bureau
       - run: npm run bureau -- --bundles nsis
@@ -48,8 +49,14 @@ jobs:
         with: { node-version: 22 }
       - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev rpm
       - run: npm ci
+      - run: node outils/preparer-web.mjs # cargo test a besoin de bureau/web
       - run: cargo test --locked
         working-directory: bureau
+      - name: Tests unitaires de la page
+        run: |
+          google-chrome --headless --no-sandbox --virtual-time-budget=20000 --dump-dom "file://$PWD/tests/test.html" > page.html
+          grep -E 'PASS|FAIL|tests,' page.html
+          grep -q '<title>OK' page.html
       - run: npm run bureau -- --bundles deb,rpm
       - run: cargo install tauri-driver --locked --root pilote
       - uses: actions/upload-artifact@v4

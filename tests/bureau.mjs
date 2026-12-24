@@ -70,8 +70,7 @@ async function exporter(attendu) {
   const chemin = join(telechargements, attendu);
   await attendre("bouton d'export actif", () => js(`return !document.getElementById("dl").disabled`));
   await js(`document.getElementById("dl").click()`);
-  const texte = await attendre(`confirmation de ${attendu}`, () => js(`return document.getElementById("saved").textContent`));
-  verifier(texte.includes(attendu), `message inattendu : ${texte}`);
+  await attendre(`confirmation de ${attendu}`, () => js(`return document.getElementById("saved").textContent.includes(arguments[0])`, attendu));
   verifier(existsSync(chemin), `${chemin} absent (présents : ${readdirSync(telechargements)})`);
   verifier(statSync(chemin).size > 5000, "fichier trop petit");
   return readFileSync(chemin);
@@ -117,6 +116,26 @@ try {
     await attendre("ouverture du PDF", () => js(`return document.getElementById("pageNo").textContent === "Page 1 / 2" && !!document.querySelector(".badge")`));
     const f = (await exporter(`${marque}-filigrane.pdf`)).toString("latin1");
     verifier(f.startsWith("%PDF-") && f.includes("/Count 2"), "PDF de sortie invalide");
+  });
+
+  await test("mot de passe annulé : ni erreur, ni document ajouté", async () => {
+    const avant = await js(`return docs.length`);
+    // Appel en asynchrone : `termine` dit quand l'ouverture est allée à son terme.
+    await js(`window.termine = false; const o = Uint8Array.from(atob(arguments[0]), (c) => c.charCodeAt(0));
+      addFiles([new File([o], "annule.pdf", { type: "application/pdf" })]).then(() => { window.termine = true; });`,
+      readFileSync(join(ici, "protege.pdf")).toString("base64"));
+    await attendre("demande de mot de passe", () => wd("GET", `${session}/alert/text`).then(() => true, () => false));
+    await wd("POST", `${session}/alert/dismiss`, {});
+    await attendre("fin de l'ouverture", () => js(`return window.termine`));
+    const [apres, message] = await js(`return [docs.length, document.getElementById("warn").textContent]`);
+    verifier(apres === avant, "document ajouté");
+    verifier(!message.includes("Impossible"), message);
+  });
+
+  await test("PDF → un JPEG par page, sans demande de permission", async () => {
+    await js(`document.getElementById("format").value = "image/jpeg"`);
+    await exporter(`${marque}-p2-filigrane.jpg`);
+    verifier(existsSync(join(telechargements, `${marque}-p1-filigrane.jpg`)), "page 1 absente");
   });
 
   if (process.env.CAPTURE) {

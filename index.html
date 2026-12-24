@@ -190,7 +190,7 @@
   /* Avertissement : un tampon, pas une alerte de logiciel */
   .warn { display: none; align-self: flex-start; padding: 5px 14px; border: 2px solid var(--amber); outline: 1px solid var(--amber); outline-offset: 2px;
           color: var(--amber); font: 700 14px/1.3 var(--cond); letter-spacing: .12em; text-transform: uppercase; transform: rotate(-.6deg); }
-  .warn.show { display: block; }
+  .warn.show { display: block; white-space: pre-line; }
 
   .preview { position: relative; flex: 1 1 0; display: grid; place-items: center; min-height: 0; }
   @media (max-width: 860px) { .preview { flex-basis: auto; min-height: 300px; } }

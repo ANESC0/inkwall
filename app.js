@@ -11,6 +11,8 @@ const docs = [];
 let current = -1;
 let pageIdx = 0;
 let refreshToken = 0;
+let exportEnCours = false;
+let erreurs = [];                  // affichées jusqu'à la prochaine ouverture ou au prochain export
 
 const ctrls = ["text", "size", "opacity", "angle", "gap", "color", "outline", "format", "maxw"];
 const fmtOut = {
@@ -104,6 +106,7 @@ function loadPdfjs() {
   return pdfjsPromise;
 }
 
+/** Renvoie null si l'utilisateur renonce à saisir le mot de passe. */
 async function openPdf(file) {
   const lib = await loadPdfjs();
   const task = lib.getDocument({
@@ -112,14 +115,16 @@ async function openPdf(file) {
     enableXfa: false,
     verbosity: 0,
   });
+  let annule = false;
   task.onPassword = (update, reason) => {
     const msg = reason === lib.PasswordResponses.INCORRECT_PASSWORD
       ? `Mot de passe incorrect pour « ${file.name} ». Réessayer :`
       : `« ${file.name} » est protégé. Mot de passe :`;
     const pw = window.prompt(msg);
-    if (pw === null) task.destroy(); else update(pw);
+    if (pw === null) { annule = true; task.destroy(); } else update(pw);
   };
-  const pdf = await task.promise;
+  const pdf = await task.promise.catch((e) => { if (annule) return null; throw e; });
+  if (!pdf) return null;
 
   let cache = { i: -1, value: null };
   const page = async (i) => {
@@ -169,6 +174,7 @@ function openImage(file) {
 const isPdf = (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
 
 async function addFiles(files) {
+  erreurs = [];
   for (const f of [...files]) {
     if (!isPdf(f) && !f.type.startsWith("image/")) {
       alertBox(`${f.name} : format non reconnu`);
@@ -177,13 +183,13 @@ async function addFiles(files) {
     $("info").textContent = `Ouverture de ${f.name}…`;
     try {
       const d = isPdf(f) ? await openPdf(f) : await openImage(f);
+      if (!d) { refresh(); continue; } // mot de passe annulé
       docs.push(d);
       current = docs.length - 1;
       pageIdx = 0;
       drawThumbs();
       refresh();
     } catch (e) {
-      if (e?.name === "AbortException" || /destroyed/i.test(e?.message || "")) continue; // mot de passe annulé
       console.error(e);
       alertBox(`Impossible d'ouvrir ${f.name} : ${e.message || e}`);
       $("info").textContent = "";
@@ -279,6 +285,8 @@ async function exportDoc(d) {
 }
 
 async function runExport(list) {
+  exportEnCours = true;
+  erreurs = [];
   $("dl").disabled = $("dlAll").disabled = true;
   $("saved").textContent = "";
   try {
@@ -290,6 +298,7 @@ async function runExport(list) {
     console.error(e);
     alertBox(`Échec de l'export : ${e.message || e}`);
   } finally {
+    exportEnCours = false;
     refresh();
   }
 }
@@ -297,20 +306,19 @@ async function runExport(list) {
 // ---------------------------------------------------------------- Interface
 
 function warnings(o) {
-  const msgs = [];
+  const msgs = [...erreurs];
   if (!lines(o.text).length) msgs.push("Le texte est vide : rien ne sera inscrit.");
   if (/NOM DU DESTINATAIRE|MOTIF/.test(o.text))
     msgs.push("Pensez à remplacer « NOM DU DESTINATAIRE » et « MOTIF ».");
   if (o.opacity < 0.2) msgs.push("Opacité très faible : le filigrane sera facile à effacer.");
   const w = $("warn");
-  w.innerHTML = msgs.join("<br>");
+  w.textContent = msgs.join("\n"); // texte brut : un nom de fichier peut contenir du HTML
   w.classList.toggle("show", msgs.length > 0);
 }
 
 function alertBox(msg) {
-  const w = $("warn");
-  w.textContent = msg;
-  w.classList.add("show");
+  erreurs.push(msg);
+  warnings(opts());
 }
 
 async function refresh() {
@@ -319,8 +327,8 @@ async function refresh() {
   for (const k in fmtOut) $(k + "Out").textContent = fmtOut[k]($(k).value);
   warnings(o);
   const pv = $("preview");
-  $("dl").disabled = current < 0;
-  $("dlAll").disabled = docs.length < 2;
+  $("dl").disabled = exportEnCours || current < 0;
+  $("dlAll").disabled = exportEnCours || docs.length < 2;
   const d = docs[current];
   $("pager").classList.toggle("show", !!d && d.pages > 1);
   document.body.classList.toggle("has-docs", docs.length > 0);
@@ -374,6 +382,7 @@ function drawThumbs() {
 }
 
 function removeDoc(i) {
+  if (exportEnCours) return; // l'export lit encore ces documents
   docs[i].close();
   docs.splice(i, 1);
   if (current >= docs.length) current = docs.length - 1;
@@ -401,6 +410,6 @@ ctrls.forEach((id) => $(id).addEventListener("input", refresh));
 $("prev").onclick = () => { if (pageIdx > 0) { pageIdx--; refresh(); } };
 $("next").onclick = () => { const d = docs[current]; if (d && pageIdx < d.pages - 1) { pageIdx++; refresh(); } };
 $("dl").onclick = () => current >= 0 && runExport([docs[current]]);
-$("dlAll").onclick = () => runExport(docs);
+$("dlAll").onclick = () => runExport([...docs]);
 
 refresh();

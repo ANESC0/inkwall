@@ -3,7 +3,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::path::{Path, PathBuf};
-use tauri::{webview::DownloadEvent, Manager, Runtime, Url, Webview, WebviewUrl, WebviewWindowBuilder};
+use tauri::{
+    webview::{DownloadEvent, PermissionKind, PermissionResponse},
+    Manager, Runtime, Url, Webview, WebviewUrl, WebviewWindowBuilder,
+};
 
 /// Seules la page embarquée et les données qu'elle fabrique (blob:) sont autorisées.
 fn navigation_autorisee(url: &Url) -> bool {
@@ -12,6 +15,15 @@ fn navigation_autorisee(url: &Url) -> bool {
         "about" => url.as_str() == "about:blank",
         "http" | "https" => url.host_str() == Some("tauri.localhost"), // origine de l'app sous Windows
         _ => false,
+    }
+}
+
+/// WebView2 demande une permission dès le deuxième fichier d'un même export. Rien d'autre
+/// (caméra, position…) n'est utile à l'app.
+fn permission(genre: PermissionKind) -> PermissionResponse {
+    match genre {
+        PermissionKind::AutomaticDownloads => PermissionResponse::Allow,
+        _ => PermissionResponse::Deny,
     }
 }
 
@@ -69,6 +81,7 @@ fn main() {
                 .disable_drag_drop_handler()
                 .on_navigation(navigation_autorisee)
                 .on_download(telechargement)
+                .on_permission_request(|_, genre| permission(genre))
                 .build()?;
             Ok(())
         })

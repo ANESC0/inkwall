@@ -106,7 +106,51 @@ function assert(name, cond, detail) {
   assert("signalerExport() affiche le chemin en texte", saved.textContent.includes("C:\\Users\\Zoé\\<b>.pdf"));
   signalerExport(false, null);
   assert("signalerExport() échec → avertissement", warn.classList.contains("show"));
+  refresh();
+  assert("échec d'enregistrement encore visible après refresh()", warn.textContent.includes("échoué"));
 })();
+
+// ---------------------------------------------------------------- Exports et erreurs
+
+const fauxDoc = (name, page) => {
+  const src = document.createElement("canvas");
+  src.width = 40; src.height = 30;
+  return { name, kind: "image", pages: 1, thumb: "", close() {},
+           page: page || (async () => ({ src, ptW: 40, ptH: 30 })) };
+};
+
+async function testExports() {
+  const warn = document.getElementById("warn");
+  const noms = [];
+  const clic = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () { noms.push(this.download); };
+
+  await runExport([fauxDoc("<img src=x>.png", async () => { throw new Error("panne simulée"); })]);
+  assert("export raté : l'erreur reste affichée", warn.classList.contains("show") && warn.textContent.includes("panne simulée"));
+
+  // « b » se bloque à la demande : on agit pile pendant son export, sans dépendre d'un délai.
+  let bCommence, libererB;
+  const bEnCours = new Promise((r) => { bCommence = r; });
+  const bLibre = new Promise((r) => { libererB = r; });
+  const page = fauxDoc("").page;
+  docs.push(fauxDoc("a.png"), fauxDoc("b.png", async () => { bCommence(); await bLibre; return page(); }), fauxDoc("c.png"));
+  current = 0;
+  const fin = document.getElementById("dlAll").onclick();
+  await bEnCours;
+  removeDoc(0);
+  refresh();
+  assert("export en cours : boutons bloqués", document.getElementById("dl").disabled);
+  libererB();
+  await fin;
+  assert("tout exporter : retirer un document n'en saute aucun", noms.join() === "a-filigrane.jpg,b-filigrane.jpg,c-filigrane.jpg", noms.join());
+  assert("nouvel export : l'ancienne erreur est effacée", !warn.textContent.includes("panne"));
+
+  await addFiles([new File(["x"], "<b>note</b>.txt", { type: "text/plain" })]);
+  assert("nom de fichier affiché en texte, pas en HTML", warn.textContent.includes("<b>note</b>.txt") && !warn.querySelector("b"));
+
+  docs.length = 0; current = -1;
+  HTMLAnchorElement.prototype.click = clic;
+}
 
 // ---------------------------------------------------------------- buildPdf()
 
@@ -171,8 +215,10 @@ function assert(name, cond, detail) {
 
 // ---------------------------------------------------------------- Résumé
 
+testExports().catch((e) => assert("testExports()", false, e.message)).then(() => {
 log.textContent += `\n${passed + failed} tests, ${passed} réussis, ${failed} échoués.\n`;
 document.title = failed ? `FAIL (${failed})` : `OK (${passed})`;
+});
 </script>
 </body>
 </html>
