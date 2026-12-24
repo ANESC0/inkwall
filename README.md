@@ -49,9 +49,15 @@ administrateur.
 
 > L'installateur n'est pas signé (pas de certificat payant) : SmartScreen peut
 > l'arrêter. Cliquer sur « Informations complémentaires », puis « Exécuter quand
-> même ». L'empreinte du fichier est dans `SHA256SUMS`.
+> même ».
+
+> Version Windows récente : elle est compilée, mais pas encore éprouvée sur un
+> vrai poste Windows.
 
 ### Linux
+
+Télécharger le paquet depuis la page [Releases](../../releases), ou le compiler
+(voir plus bas).
 
 Debian 13 et suivants, Ubuntu 24.04 et suivants :
 
@@ -79,8 +85,28 @@ npm run bureau -- --bundles deb,rpm   # sous Linux
 npm run bureau -- --bundles nsis      # sous Windows
 ```
 
-Les paquets sont dans `bureau/target/release/bundle/`. Un tag `v*` poussé sur
-GitHub les construit, les teste et prépare une release en brouillon.
+Les paquets sont dans `bureau/target/release/bundle/`.
+
+### Tester
+
+Tout se lance en local, sous Windows ou Linux, avec les prérequis ci-dessus :
+
+```bash
+npm ci
+cargo install tauri-driver --locked   # une seule fois
+npm test
+```
+
+Il faut aussi Chromium, Chrome ou Edge, et le pilote du moteur web :
+
+- Debian / Ubuntu : `sudo apt install webkit2gtk-driver`
+- Fedora : `sudo dnf install /usr/bin/WebKitWebDriver`
+- Windows : [msedgedriver](https://developer.microsoft.com/microsoft-edge/tools/webdriver/)
+  de la même version que WebView2, puis `npm test -- C:\chemin\msedgedriver.exe`
+
+`npm test` enchaîne les tests de la page, ceux de la coque native, la compilation,
+puis un parcours complet dans l'app : ouvrir, filigraner, exporter. Une étape dont
+l'outil manque est signalée « NON LANCÉ » et la commande se termine en erreur.
 
 ### Navigateur (fallback)
 
@@ -135,6 +161,7 @@ dans `fonts/`.
 | `outils/packager-mac.sh` | compile `dist/Inkwall.app` (binaire Swift natif avec WKWebView) et `dist/Inkwall.dmg` |
 | `bureau/` | app Windows et Linux ([Tauri](https://tauri.app)) : une fenêtre autour de la même page |
 | `outils/preparer-web.mjs` | rassemble les fichiers web embarqués dans l'app Windows / Linux |
+| `outils/tester.mjs` | lance tous les tests en local (`npm test`) |
 | `tests/` | `test.html` (tests unitaires, à ouvrir dans un navigateur), `bureau.mjs` (test de l'app compilée) |
 
 ## Licence

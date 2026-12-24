@@ -3,7 +3,8 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "bureau": "cd bureau && tauri build"
+    "bureau": "cd bureau && tauri build",
+    "test": "node outils/tester.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1"
