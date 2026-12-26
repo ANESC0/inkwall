@@ -5,13 +5,13 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 PROJET="$(pwd)"
-APP="$PROJET/dist/Inkwall.app"
+APP="$PROJET/dist/mac/Inkwall.app"
 
 echo ""
 echo "  Construction de Inkwall.app…"
 echo ""
 
-rm -rf "$PROJET/dist"
+rm -rf "$PROJET/dist/mac"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 # --- Copier les fichiers de l'app dans Resources --------------------------
@@ -143,7 +143,7 @@ build_icon && echo "  ✓ Icône" || echo "  ⚠ Icône non générée"
 codesign --force --deep -s - "$APP" >/dev/null 2>&1 && echo "  ✓ Signature ad hoc" || echo "  ⚠ Signature non appliquée"
 
 # --- Image disque : Inkwall.app + raccourci vers Applications ---------------
-DMG="$PROJET/dist/Inkwall.dmg"
+DMG="$PROJET/dist/mac/Inkwall.dmg"
 STAGE="$(mktemp -d)"
 cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
@@ -151,7 +151,7 @@ hdiutil create -quiet -volname "Inkwall" -srcfolder "$STAGE" -ov -format UDZO "$
 rm -rf "$STAGE"
 
 echo ""
-echo "  ✓ dist/Inkwall.app ($(du -sh "$APP" | cut -f1))"
-echo "  ✓ dist/Inkwall.dmg ($(du -sh "$DMG" | cut -f1))"
+echo "  ✓ dist/mac/Inkwall.app ($(du -sh "$APP" | cut -f1))"
+echo "  ✓ dist/mac/Inkwall.dmg ($(du -sh "$DMG" | cut -f1))"
 echo ""
 echo "  Double-clic sur le .dmg, puis glisser Inkwall dans Applications."
