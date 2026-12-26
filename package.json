@@ -1,7 +1,7 @@
 {
   "name": "inkwall",
   "private": true,
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "bureau": "cd bureau && tauri build",
     "test": "node outils/tester.mjs"

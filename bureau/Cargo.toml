@@ -2,7 +2,7 @@
 name = "inkwall"
 version = "1.0.0"
 description = "Filigrane local pour vos pièces d'identité"
-license = "MIT"
+license-file = "../LICENSE"
 edition = "2021"
 publish = false
 

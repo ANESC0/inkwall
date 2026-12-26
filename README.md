@@ -9,7 +9,7 @@
   100 % hors ligne · macOS, Windows, Debian/Ubuntu, Fedora
 </p>
 
-![Inkwall : une carte fictive filigranée au nom de l'agence destinataire](docs/captures/apercu-v3.png)
+![Inkwall : une carte fictive filigranée au nom de l'agence destinataire](docs/captures/apercu-v4.png)
 
 Bailleur, agence, administration : on vous demande une copie de votre carte
 d'identité, d'un avis d'imposition ou d'un RIB. Inkwall couvre le document d'un
@@ -18,7 +18,7 @@ fuite, il ne peut pas resservir ailleurs.
 
 | Accueil | Encre bleue, angle 45° | Thème sombre |
 |---|---|---|
-| ![](docs/captures/accueil-v3.png) | ![](docs/captures/encre-bleue-v3.png) | ![](docs/captures/sombre-v3.png) |
+| ![](docs/captures/accueil-v4.png) | ![](docs/captures/encre-bleue-v4.png) | ![](docs/captures/sombre-v4.png) |
 
 *Le document des captures est une carte fictive générée pour la démo.*
 
@@ -51,8 +51,7 @@ administrateur.
 > l'arrêter. Cliquer sur « Informations complémentaires », puis « Exécuter quand
 > même ».
 
-> Version Windows récente : elle est compilée, mais pas encore éprouvée sur un
-> vrai poste Windows.
+> Testée sous Windows 11. Pas encore essayée sous Windows 10.
 
 ### Linux
 
@@ -166,6 +165,7 @@ dans `fonts/`.
 
 ## Licence
 
-MIT (voir [`LICENSE`](LICENSE)). `vendor/pdfjs.js` reste sous Apache-2.0 (voir `vendor/pdfjs-LICENSE`).
+MIT + [Commons Clause](https://commonsclause.com) (voir [`LICENSE`](LICENSE)). `vendor/pdfjs.js` reste sous Apache-2.0 (voir `vendor/pdfjs-LICENSE`).
 
-Cette application est un logiciel libre et gratuit : elle ne peut pas être revendue.
+Inkwall est gratuit : chacun peut l'utiliser, le modifier et le partager, y compris
+au travail. Le vendre est interdit.
