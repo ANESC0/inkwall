@@ -1,0 +1,37 @@
+INKWALL 1.0.0 - À LIRE
+
+Inkwall écrit en travers de la copie d'une pièce d'identité, d'un avis
+d'imposition ou d'un RIB à qui vous la remettez, pour quoi et à quelle date.
+Le filigrane est ajouté sur votre ordinateur : vos documents ne partent pas
+sur Internet.
+
+
+INSTALLER
+
+Ouvrir un terminal dans ce dossier, puis :
+
+    sudo dnf install ./Inkwall-1.0.0-1.x86_64.rpm
+
+Testé sous Fedora 45.
+
+
+UTILISER
+
+1. Remplacer « NOM DU DESTINATAIRE » et « MOTIF » dans le texte.
+2. Ajouter un document (PDF, JPEG, PNG ou WebP).
+3. Cliquer sur « Exporter ce document ». La copie arrive dans le dossier
+   Téléchargements.
+
+Envoyez cette copie et gardez l'original pour vous.
+Les réglages sont expliqués dans « Guide Inkwall.pdf ».
+
+
+LICENCE
+
+Inkwall est gratuit : vous pouvez l'utiliser, le modifier et le partager,
+y compris au travail. Le vendre est interdit.
+Si vous partagez Inkwall, joignez LICENCE.txt : c'est la licence complète, en
+anglais, et c'est elle qui fait foi.
+
+La lecture des PDF utilise pdf.js de Mozilla, sous licence Apache 2.0 :
+https://www.apache.org/licenses/LICENSE-2.0

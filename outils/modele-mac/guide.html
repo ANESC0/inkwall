@@ -1,0 +1,52 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Guide Inkwall pour Fedora</title><style>@font-face { font-family: "Bodoni Moda"; font-style: italic; font-weight: 500;
+               font-display: swap; src: url(../../fonts/bodoni-moda-500i.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 500;
+               font-display: swap; src: url(../../fonts/barlow-condensed-500.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700;
+               font-display: swap; src: url(../../fonts/barlow-condensed-700.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 400;
+               font-display: swap; src: url(../../fonts/barlow-400.woff2) format("woff2"); }
+  @font-face { font-family: "Courier Prime"; font-style: normal; font-weight: 400;
+               font-display: swap; src: url(../../fonts/courier-prime-400.woff2) format("woff2"); }
+  @font-face { font-family: "Courier Prime"; font-style: normal; font-weight: 700;
+               font-display: swap; src: url(../../fonts/courier-prime-700.woff2) format("woff2"); }
+  
+@page{size:A4;margin:16mm 18mm}*{box-sizing:border-box}
+body{margin:0;font:11pt/1.5 Barlow,sans-serif;color:#232833}
+header{display:flex;align-items:center;gap:5mm;border-bottom:3px double #0b0e14;padding-bottom:4mm;margin-bottom:6mm}
+header img{width:16mm;border-radius:2mm}h1{font:italic 500 32pt/1 "Bodoni Moda";margin:0;color:#0b0e14}
+header span{margin-left:auto;font:500 13pt "Barlow Condensed";color:#6a7383}
+h2{font:700 14pt/1 "Barlow Condensed";background:#0b0e14;color:#fff;padding:2.2mm 3mm;margin:7mm 0 3mm;break-after:avoid}
+p{margin:0 0 2.5mm}ol,ul{margin:0;padding-left:6mm}li{margin-bottom:1.6mm}
+b{font:700 12pt "Barlow Condensed";color:#0b0e14}code,pre{font:700 10.5pt "Courier Prime";color:#0b0e14}
+pre{background:#eef1f6;border-left:3px solid #2a62e8;padding:3mm;margin:2mm 0}.note{color:#5b6474;margin-top:2.5mm}
+.shot{width:100%;border:1px solid #0b0e14;display:block;margin-top:4mm}
+table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #c3cad6;padding:1.8mm 2mm 1.8mm 0;vertical-align:top}td:first-child{width:42mm}
+.p2{break-before:page}.p2 h2:first-child{margin-top:0}</style>
+<header><img src="../../docs/icon-header-new.jpeg" alt=""><h1>Inkwall</h1><span>Guide pour Fedora, version 1.0.0</span></header>
+<p>Une agence, un bailleur ou une administration vous demande une copie de votre pièce d'identité, d'un avis d'imposition ou d'un RIB ? Inkwall écrit en travers de cette copie à qui vous la remettez, pour quoi et à quelle date. Si elle circule ensuite, on sait d'où elle vient, et un fraudeur a plus de mal à s'en servir.</p>
+<p>Le filigrane est ajouté sur votre ordinateur : vos documents ne partent pas sur Internet.</p>
+<img class="shot" src="../../docs/captures/apercu-v4.png" alt="Fenêtre d'Inkwall avec une carte fictive filigranée">
+<h2>Installer</h2><ol><li>Ouvrez un terminal dans le dossier qui contient ce guide.</li>
+<li>Tapez cette commande, puis votre mot de passe :<pre>sudo dnf install ./Inkwall-1.0.0-1.x86_64.rpm</pre></li>
+<li>Lancez Inkwall depuis le menu des applications.</li></ol>
+<p class="note">Testé sous Fedora 45.</p>
+<div class="p2"><h2>Filigraner un document</h2>
+<ol><li>Dans <b>Votre texte</b>, remplacez «&nbsp;NOM DU DESTINATAIRE&nbsp;» et «&nbsp;MOTIF&nbsp;». Laissez <code>{date}</code> : Inkwall le remplace par la date du jour.</li>
+<li>Cliquez sur <b>parcourez</b> et choisissez votre fichier : PDF, JPEG, PNG ou WebP. Si un PDF est protégé, Inkwall demande son mot de passe.</li>
+<li>Regardez l'aperçu : le filigrane doit passer sur la photo et les numéros, et le document doit rester lisible.</li>
+<li>Cliquez sur <b>Exporter ce document</b>. La copie arrive dans votre dossier Téléchargements, avec «&nbsp;filigrane&nbsp;» dans son nom. L'original n'est pas modifié.</li></ol></div>
+<h2>Régler le filigrane</h2>
+<table><tr><td><b>Taille, angle, espacement</b></td><td>Un texte serré est plus difficile à effacer.</td></tr>
+<tr><td><b>Opacité</b></td><td>Réglée à 35 % au départ. En dessous de 20 %, le filigrane s'efface facilement.</td></tr>
+<tr><td><b>Encre et contour</b></td><td>Le contour garde le texte lisible sur fond clair comme foncé.</td></tr>
+<tr><td><b>Format</b></td><td>En automatique, un PDF reste un PDF et une image devient un JPEG.</td></tr>
+<tr><td><b>Largeur maximale</b></td><td>Réglée à 1600 px au départ. Une image plus petite est plus difficile à réutiliser.</td></tr></table>
+<h2>Bon à savoir</h2>
+<ul><li>Faites une copie par destinataire et gardez l'original pour vous.</li>
+<li>Dans un PDF exporté, chaque page devient une image : le texte ne peut plus être sélectionné.</li>
+<li>L'export supprime les données cachées dans le fichier, par exemple l'endroit où une photo a été prise.</li></ul>
+<h2>Désinstaller</h2><p><code>sudo dnf remove inkwall</code></p>
+<h2>Licence</h2>
+<p>Inkwall est gratuit. Vous pouvez l'utiliser, le modifier et le partager, y compris au travail. Le vendre est interdit. Le texte complet est dans <code>LICENCE.txt</code> : si vous partagez Inkwall, joignez ce fichier.</p>
+</html>
