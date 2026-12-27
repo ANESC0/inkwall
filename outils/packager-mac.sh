@@ -28,12 +28,13 @@ fi
 echo "  ✓ Fichiers copiés"
 
 # --- Binaire natif Swift (WKWebView) --------------------------------------
-cat > /tmp/inkwall_app.swift << 'SWIFT'
+SWIFT_SRC="$(mktemp -d)/inkwall_app.swift"
+cat > "$SWIFT_SRC" << 'SWIFT'
 import Cocoa
 import WebKit
 import UniformTypeIdentifiers
 
-class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
+class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate, WKDownloadDelegate {
     var window: NSWindow!
     var webView: WKWebView!
 
@@ -56,6 +57,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
         webView = WKWebView(frame: window.contentView!.bounds, configuration: config)
         webView.autoresizingMask = [.width, .height]
         webView.uiDelegate = self
+        webView.navigationDelegate = self
+        installerMenu()
 
         let bundle = Bundle.main.resourcePath!
         let htmlURL = URL(fileURLWithPath: bundle + "/index.html")
@@ -79,6 +82,110 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
         }
     }
 
+    // Mot de passe des PDF : window.prompt n'existe pas dans WKWebView sans ce relais.
+    func webView(_ webView: WKWebView,
+                 runJavaScriptTextInputPanelWithPrompt prompt: String,
+                 defaultText: String?,
+                 initiatedByFrame frame: WKFrameInfo,
+                 completionHandler: @escaping (String?) -> Void) {
+        let alert = NSAlert()
+        alert.messageText = prompt
+        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: "Annuler").keyEquivalent = "\u{1b}"
+        let champ = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+        champ.stringValue = defaultText ?? ""
+        alert.accessoryView = champ
+        alert.window.initialFirstResponder = champ
+        completionHandler(alert.runModal() == .alertFirstButtonReturn ? champ.stringValue : nil)
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+        let alert = NSAlert()
+        alert.messageText = message
+        alert.runModal()
+        completionHandler()
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+        let alert = NSAlert()
+        alert.messageText = message
+        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: "Annuler").keyEquivalent = "\u{1b}"
+        completionHandler(alert.runModal() == .alertFirstButtonReturn)
+    }
+
+    // Exports : les liens <a download> sur blob: deviennent des téléchargements WKDownload.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        decisionHandler(navigationAction.shouldPerformDownload ? .download : .allow)
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
+                 decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        decisionHandler(navigationResponse.canShowMIMEType ? .allow : .download)
+    }
+
+    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+        download.delegate = self
+    }
+
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+        download.delegate = self
+    }
+
+    var destinations: [ObjectIdentifier: URL] = [:]
+
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse,
+                  suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
+        let fm = FileManager.default
+        let dossier = fm.urls(for: .downloadsDirectory, in: .userDomainMask).first
+            ?? fm.homeDirectoryForCurrentUser
+        let nom = suggestedFilename.replacingOccurrences(of: "/", with: "-")
+        let base = (nom as NSString).deletingPathExtension
+        let ext = (nom as NSString).pathExtension
+        var url = dossier.appendingPathComponent(nom)
+        var n = 1
+        while fm.fileExists(atPath: url.path) {
+            url = dossier.appendingPathComponent(ext.isEmpty ? "\(base) (\(n))" : "\(base) (\(n)).\(ext)")
+            n += 1
+        }
+        destinations[ObjectIdentifier(download)] = url
+        completionHandler(url)
+    }
+
+    func signaler(_ download: WKDownload, ok: Bool) {
+        let chemin = destinations.removeValue(forKey: ObjectIdentifier(download))?.path
+        let json = (chemin.flatMap { try? JSONSerialization.data(withJSONObject: [$0]) })
+            .flatMap { String(data: $0, encoding: .utf8) }
+        let arg = json.map { String($0.dropFirst().dropLast()) } ?? "null"
+        webView.evaluateJavaScript("signalerExport(\(ok), \(arg))")
+    }
+
+    func downloadDidFinish(_ download: WKDownload) { signaler(download, ok: true) }
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        signaler(download, ok: false)
+    }
+
+    // Menus : sans menu Édition, Cmd+C/V/X/A ne sont pas routés vers la page.
+    func installerMenu() {
+        let barre = NSMenu()
+        let appItem = NSMenuItem(); barre.addItem(appItem)
+        let appMenu = NSMenu()
+        appMenu.addItem(withTitle: "Quitter Inkwall", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appItem.submenu = appMenu
+        let editItem = NSMenuItem(); barre.addItem(editItem)
+        let edit = NSMenu(title: "Édition")
+        edit.addItem(withTitle: "Annuler", action: Selector(("undo:")), keyEquivalent: "z")
+        edit.addItem(withTitle: "Couper", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: "Copier", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: "Coller", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: "Tout sélectionner", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        editItem.submenu = edit
+        NSApp.mainMenu = barre
+    }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         return true
     }
@@ -94,7 +201,7 @@ SWIFT
 
 swiftc -O -o "$APP/Contents/MacOS/inkwall" \
     -framework Cocoa -framework WebKit \
-    /tmp/inkwall_app.swift 2>&1
+    "$SWIFT_SRC" 2>&1
 
 echo "  ✓ Binaire compilé"
 
@@ -155,3 +262,15 @@ echo "  ✓ dist/mac/Inkwall.app ($(du -sh "$APP" | cut -f1))"
 echo "  ✓ dist/mac/Inkwall.dmg ($(du -sh "$DMG" | cut -f1))"
 echo ""
 echo "  Double-clic sur le .dmg, puis glisser Inkwall dans Applications."
+
+# --- Documents à côté du .dmg ------------------------------------------------
+cp "$PROJET/LICENSE" "$PROJET/dist/mac/LICENCE.txt"
+cp "$PROJET/outils/docs-mac/A LIRE.txt" "$PROJET/dist/mac/"
+CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+if [ -x "$CHROME" ]; then
+  "$CHROME" --headless --no-pdf-header-footer --virtual-time-budget=4000 \
+    --print-to-pdf="$PROJET/dist/mac/Guide Inkwall.pdf" \
+    "file://$PROJET/outils/docs-mac/guide.html" >/dev/null 2>&1 && echo "  ✓ Guide Inkwall.pdf"
+else
+  echo "  ⚠ Chrome absent : Guide Inkwall.pdf non généré"
+fi

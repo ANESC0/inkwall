@@ -8,11 +8,11 @@ sur Internet.
 
 INSTALLER
 
-Ouvrir un terminal dans ce dossier, puis :
+{ÉTAPES D'INSTALLATION : commande ou gestes, un par ligne}
 
-    sudo dnf install ./Inkwall-1.0.0-1.x86_64.rpm
+Testé sous {SYSTÈME ET VERSION TESTÉS, ceux-là seulement}.
 
-Testé sous Fedora 45.
+DÉSINSTALLER : {COMMENT}
 
 
 UTILISER
@@ -20,7 +20,7 @@ UTILISER
 1. Remplacer « NOM DU DESTINATAIRE » et « MOTIF » dans le texte.
 2. Ajouter un document (PDF, JPEG, PNG ou WebP).
 3. Cliquer sur « Exporter ce document ». La copie arrive dans le dossier
-   Téléchargements.
+   Téléchargements, sans écraser un fichier existant.
 
 Envoyez cette copie et gardez l'original pour vous.
 Les réglages sont expliqués dans « Guide Inkwall.pdf ».

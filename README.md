@@ -158,6 +158,8 @@ dans `fonts/`.
 | `vendor/pdfjs.js` | [pdf.js](https://mozilla.github.io/pdf.js/) 4.10.38 de Mozilla (Apache-2.0), emballé pour fonctionner en `file://` |
 | `docs/` | icônes et captures du README |
 | `outils/packager-mac.sh` | compile `dist/mac/Inkwall.app` (binaire Swift natif avec WKWebView) et `dist/mac/Inkwall.dmg` |
+| `outils/docs-mac/` | textes du paquet Mac (`A LIRE.txt`, guide) que le script copie dans `dist/mac` |
+| `outils/modele-distribution/` | modèle et méthode pour produire le paquet d'une autre plateforme |
 | `bureau/` | app Windows et Linux ([Tauri](https://tauri.app)) : une fenêtre autour de la même page |
 | `outils/preparer-web.mjs` | rassemble les fichiers web embarqués dans l'app Windows / Linux |
 | `outils/tester.mjs` | lance tous les tests en local (`npm test`) |
